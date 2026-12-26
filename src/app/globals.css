@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --rail-bg: #13171f;
+  --rail-border: #232936;
+  --rail-text: #d6dce6;
+  --rail-muted: #7f8a9f;
+  --canvas: #f4f6f9;
+  --panel: #ffffff;
+  --panel-border: #d9e0e8;
+  --ink: #111827;
+  --ink-muted: #526071;
+  --wire-bg: #0f131a;
+  --wire-border: #202633;
+  --cobalt: #1d4ed8;
+  --cobalt-soft: #eff6ff;
+  --cobalt-border: #bfdbfe;
+  --ok: #15803d;
+  --ok-soft: #f0fdf4;
+  --err: #b91c1c;
+  --err-soft: #fef2f2;
+}
+
+@theme inline {
+  --font-sans: var(--font-source-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-fira-code), ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(127, 138, 159, 0.35);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(127, 138, 159, 0.55);
+}

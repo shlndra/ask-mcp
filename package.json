@@ -1,0 +1,28 @@
+{
+  "name": "ask-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stateless Streamable HTTP and stdio Model Context Protocol (MCP) server where AI clients ask questions and receive grounded, cited answers from curated corpora or live public GitHub repositories.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/mcp/__tests__/mcp.test.ts",
+    "stdio": "tsx scripts/stdio.ts"
+  },
+  "dependencies": {
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  }
+}
