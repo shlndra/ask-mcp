@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { Fira_Code, Source_Sans_3 } from "next/font/google";
+import { Source_Code_Pro, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
   subsets: ["latin"],
   variable: "--font-source-sans",
-  weight: ["400", "500", "600", "700"],
 });
 
-const firaCode = Fira_Code({
+const sourceCodePro = Source_Code_Pro({
   subsets: ["latin"],
-  variable: "--font-fira-code",
-  weight: ["400", "500", "600"],
+  variable: "--font-source-code-pro",
 });
 
 export const metadata: Metadata = {
@@ -26,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${sourceSans.variable} ${firaCode.variable}`}>
+    <html lang="en" className={`${sourceSans.variable} ${sourceCodePro.variable}`}>
       <body className="min-h-screen antialiased selection:bg-[#1d4ed8]/20 selection:text-[#111827]">
         {children}
       </body>

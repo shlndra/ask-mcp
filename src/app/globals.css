@@ -23,7 +23,7 @@
 
 @theme inline {
   --font-sans: var(--font-source-sans), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-fira-code), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, monospace;
 }
 
 * {
