@@ -276,6 +276,11 @@ export function MCPConsole() {
 
   const clientConfigs = [
     {
+      key: "antigravity",
+      label: "Antigravity (~/.gemini/config/mcp_config.json)",
+      code: JSON.stringify({ mcpServers: { "ask-mcp": { url: LIVE_ENDPOINT } } }, null, 2),
+    },
+    {
       key: "cursor",
       label: "Cursor (~/.cursor/mcp.json)",
       code: JSON.stringify({ mcpServers: { "ask-mcp": { url: LIVE_ENDPOINT } } }, null, 2),

@@ -23,6 +23,15 @@ Stateless **Model Context Protocol (MCP)** server where AI clients ask natural-l
 
 ## Client Configuration
 
+### Antigravity (`~/.gemini/config/mcp_config.json`)
+```json
+{
+  "mcpServers": {
+    "ask-mcp": { "url": "https://ask-mcp.vercel.app/api/mcp" }
+  }
+}
+```
+
 ### Cursor (`~/.cursor/mcp.json`)
 ```json
 {

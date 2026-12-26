@@ -83,14 +83,40 @@ function splitMarkdownIntoChunks(doc: CorpusDocument): Array<{ section: string; 
   return out;
 }
 
+function cleanMarkdownText(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .trim();
+}
+
 function splitSentences(text: string): string[] {
-  const clean = text.replace(/```[\s\S]*?```/g, (block) => block.replace(/\n+/g, " "));
-  // Split only on newlines or sentence punctuation followed by whitespace/end,
-  // preserving URLs (ask-mcp.vercel.app), versions (2.0), and filenames (README.md).
-  return clean
-    .split(/\n+|(?<=[.!?])\s+(?=[A-Z`"'(])/)
-    .map((s) => s.trim())
-    .filter((s) => s.length >= 20);
+  const clean = text.replace(/```[\s\S]*?```/g, " ");
+  const lines = clean.split(/\n+/);
+  const out: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    // Skip raw markdown table dividers or JSON key-value fragments
+    if (/^\|[\s:-]+\|/.test(trimmed)) continue;
+    if (/^[{}\[\],"]+$/.test(trimmed)) continue;
+    if (/^"[a-zA-Z0-9_@-]+"\s*:\s*/.test(trimmed)) continue;
+    if (/^\|/.test(trimmed) && trimmed.endsWith("|")) continue;
+
+    // Split only on sentence punctuation followed by whitespace + sentence start,
+    // preserving URLs (ask-mcp.vercel.app), versions (2.0), and filenames (README.md).
+    const parts = trimmed.split(/(?<=[.!?])\s+(?=[A-Z`"'(])/);
+    for (const p of parts) {
+      const normalized = cleanMarkdownText(p.replace(/^[-*•]\s+/, ""));
+      if (normalized.length >= 24) out.push(normalized);
+    }
+  }
+  return out;
 }
 
 /**
@@ -294,7 +320,7 @@ export class QAIndex {
         const cov = qStems.length > 0 ? overlap / qStems.length : 0;
         const rankBoost = 1 / (1 + 0.25 * idx);
         const leadBoost = sIdx === 0 ? 0.05 : 0;
-        const cleanSent = s.replace(/^[-*]\s+/, "").trim();
+        const cleanSent = s.replace(/^[•*-]\s+/, "").replace(/[.,;:]+\.$/, ".").trim();
         candidates.push({
           text: /[.!?]$/.test(cleanSent) ? cleanSent : `${cleanSent}.`,
           citation: idx + 1,

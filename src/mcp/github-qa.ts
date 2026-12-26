@@ -114,6 +114,31 @@ export async function answerGitHubRepoQuestion(
       if (!r.ok) return;
       const text = await r.text();
       if (text.length > MAX_FILE_BYTES || text.includes("\0")) return;
+      // Convert package.json into clean prose metadata rather than raw JSON lines
+      if (p.toLowerCase() === "package.json") {
+        try {
+          const pkg = JSON.parse(text) as {
+            name?: string;
+            description?: string;
+            scripts?: Record<string, string>;
+            dependencies?: Record<string, string>;
+          };
+          const deps = Object.keys(pkg.dependencies ?? {});
+          const scripts = Object.keys(pkg.scripts ?? {});
+          const summary = [
+            `# ${pkg.name ?? repo} package metadata`,
+            pkg.description ? `${pkg.description}.` : "",
+            scripts.length > 0 ? `Available scripts: ${scripts.join(", ")}.` : "",
+            deps.length > 0 ? `Runtime dependencies: ${deps.join(", ")}.` : "",
+          ]
+            .filter(Boolean)
+            .join("\n\n");
+          fetchedDocs.push({ id: p, title: p, path: p, content: summary });
+          return;
+        } catch {
+          return;
+        }
+      }
       fetchedDocs.push({ id: p, title: p, path: p, content: text });
     })
   );
