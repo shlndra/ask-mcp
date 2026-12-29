@@ -86,6 +86,7 @@ const QUICK_EXAMPLES: Record<ToolName, Array<{ label: string; args: Record<strin
 
 export function MCPConsole() {
   const [selection, setSelection] = useState<SidebarSelection>({ kind: "tool", name: "ask_question" });
+  const [navOpen, setNavOpen] = useState(false);
 
   // Server discovery state
   const [tools, setTools] = useState<MCPToolDefinition[]>([]);
@@ -317,29 +318,48 @@ export function MCPConsole() {
   ];
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)_410px] bg-[#f4f6f9]">
-      {/* COLUMN 1: Fixed Dark Navigation Rail */}
-      <aside className="flex flex-col bg-[#13171f] text-[#d6dce6] border-b lg:border-b-0 lg:border-r border-[#232936] lg:h-screen lg:sticky lg:top-0 overflow-y-auto">
-        <div className="border-b border-[#232936] px-4 py-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[14px] font-semibold text-white tracking-tight">
-              ask-mcp
-            </span>
-            <span className="rounded bg-[#1e293b] px-1.5 py-0.5 font-mono text-[10px] text-[#93c5fd]">
-              v1.0
-            </span>
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)_400px] bg-[#f4f6f9]">
+      {/* COLUMN 1: Fixed Dark Navigation Rail (collapsible drawer on phones/tablets) */}
+      <aside className="flex flex-col bg-[#13171f] text-[#d6dce6] border-b lg:border-b-0 lg:border-r border-[#232936] sticky top-0 z-20 lg:h-screen lg:row-span-2 xl:row-span-1 lg:overflow-y-auto">
+        <div className="border-b border-[#232936] px-4 py-3 lg:py-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[14px] font-semibold text-white tracking-tight">
+                ask-mcp
+              </span>
+              <span className="rounded bg-[#1e293b] px-1.5 py-0.5 font-mono text-[10px] text-[#93c5fd]">
+                v1.0
+              </span>
+            </div>
+            <div className="mt-1 flex items-center gap-2 font-mono text-[10.5px] text-[#7f8a9f]">
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  handshakeOk ? "bg-[#22c55e]" : "bg-[#64748b]"
+                }`}
+              />
+              <span className="truncate">
+                {handshakeOk ? "MCP 2025-03-26 ready" : "connecting…"}
+              </span>
+            </div>
           </div>
-          <div className="mt-1.5 flex items-center gap-2 font-mono text-[10.5px] text-[#7f8a9f]">
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                handshakeOk ? "bg-[#22c55e]" : "bg-[#64748b]"
-              }`}
-            />
-            <span>{handshakeOk ? "MCP 2025-03-26 ready" : "connecting…"}</span>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => setNavOpen((v) => !v)}
+            aria-expanded={navOpen}
+            aria-label="Toggle MCP Explorer"
+            className="lg:hidden shrink-0 rounded-md border border-[#334155] bg-[#1c222e] px-3 py-1.5 font-mono text-[11px] font-medium text-[#e2e8f0] hover:bg-[#252d3d]"
+          >
+            {navOpen ? "Close" : "Explorer"}
+          </button>
         </div>
 
-        <nav className="flex-1 space-y-5 px-2.5 py-4 text-[13px]" aria-label="MCP Server Explorer">
+        <nav
+          className={`${
+            navOpen ? "block max-h-[65vh] overflow-y-auto" : "hidden"
+          } lg:block flex-1 space-y-5 px-2.5 py-4 text-[13px]`}
+          aria-label="MCP Server Explorer"
+        >
           {/* Tools */}
           <div>
             <div className="mb-1.5 px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748b]">
@@ -364,8 +384,9 @@ export function MCPConsole() {
                       setSelection({ kind: "tool", name });
                       setCallError(null);
                       setParsedAnswer(null);
+                      setNavOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left font-mono text-[12px] transition ${
+                    className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 lg:py-1.5 text-left font-mono text-[12px] transition ${
                       active
                         ? "bg-[#1d4ed8] text-white"
                         : "text-[#cbd5e1] hover:bg-[#1c222e] hover:text-white"
@@ -397,8 +418,11 @@ export function MCPConsole() {
                   <button
                     key={r.uri}
                     type="button"
-                    onClick={() => void openResource(r.uri)}
-                    className={`block w-full truncate rounded-md px-2.5 py-1 text-left font-mono text-[11px] transition ${
+                    onClick={() => {
+                      void openResource(r.uri);
+                      setNavOpen(false);
+                    }}
+                    className={`block w-full truncate rounded-md px-2.5 py-1.5 lg:py-1 text-left font-mono text-[11px] transition ${
                       active
                         ? "bg-[#1c222e] text-[#93c5fd]"
                         : "text-[#94a3b8] hover:bg-[#1c222e] hover:text-white"
@@ -427,8 +451,11 @@ export function MCPConsole() {
                   <button
                     key={name}
                     type="button"
-                    onClick={() => void openPrompt(name)}
-                    className={`block w-full truncate rounded-md px-2.5 py-1 text-left font-mono text-[11.5px] transition ${
+                    onClick={() => {
+                      void openPrompt(name);
+                      setNavOpen(false);
+                    }}
+                    className={`block w-full truncate rounded-md px-2.5 py-1.5 lg:py-1 text-left font-mono text-[11.5px] transition ${
                       active
                         ? "bg-[#1c222e] text-[#93c5fd]"
                         : "text-[#94a3b8] hover:bg-[#1c222e] hover:text-white"
@@ -445,8 +472,11 @@ export function MCPConsole() {
           <div className="border-t border-[#232936] pt-3">
             <button
               type="button"
-              onClick={() => setSelection({ kind: "connect" })}
-              className={`block w-full rounded-md px-2.5 py-1.5 text-left text-[12.5px] font-medium transition ${
+              onClick={() => {
+                setSelection({ kind: "connect" });
+                setNavOpen(false);
+              }}
+              className={`block w-full rounded-md px-2.5 py-2 lg:py-1.5 text-left text-[12.5px] font-medium transition ${
                 selection.kind === "connect"
                   ? "bg-[#1d4ed8] text-white"
                   : "text-[#cbd5e1] hover:bg-[#1c222e] hover:text-white"
@@ -457,7 +487,11 @@ export function MCPConsole() {
           </div>
         </nav>
 
-        <div className="border-t border-[#232936] px-4 py-3 flex items-center justify-between font-mono text-[10.5px] text-[#7f8a9f]">
+        <div
+          className={`${
+            navOpen ? "flex" : "hidden"
+          } lg:flex border-t border-[#232936] px-4 py-3 items-center justify-between font-mono text-[10.5px] text-[#7f8a9f]`}
+        >
           <a href="/api/mcp" target="_blank" rel="noreferrer" className="hover:text-white">
             /api/mcp
           </a>
@@ -473,7 +507,7 @@ export function MCPConsole() {
       </aside>
 
       {/* COLUMN 2: Daylight Reference & Interactive Runner */}
-      <main className="min-w-0 px-5 py-6 sm:px-8 space-y-5">
+      <main className="min-w-0 px-3.5 py-5 sm:px-8 sm:py-6 space-y-5">
         {/* Endpoint bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#d9e0e8] bg-white px-3.5 py-2.5">
           <div className="flex min-w-0 items-center gap-2.5 font-mono text-[12px]">
@@ -581,7 +615,7 @@ export function MCPConsole() {
                       className="w-full rounded-md border border-[#cbd5e1] bg-[#f8fafc] px-3 py-2 text-[13.5px] text-[#111827] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
                     />
                   </label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label className="space-y-1">
                       <span className="block font-mono text-[12px] font-medium text-[#111827]">
                         corpus
@@ -627,7 +661,7 @@ export function MCPConsole() {
                       className="w-full rounded-md border border-[#cbd5e1] bg-[#f8fafc] px-3 py-2 text-[13.5px] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
                     />
                   </label>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <label className="space-y-1">
                       <span className="block font-mono text-[12px] font-medium text-[#111827]">
                         corpus
@@ -703,7 +737,7 @@ export function MCPConsole() {
               )}
 
               {selection.name === "get_document" && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="space-y-1">
                     <span className="block font-mono text-[12px] font-medium text-[#111827]">
                       corpus <span className="text-[#b91c1c]">*</span>
@@ -884,14 +918,14 @@ export function MCPConsole() {
                   key={cfg.key}
                   className="rounded-lg border border-[#d9e0e8] bg-white overflow-hidden"
                 >
-                  <div className="flex items-center justify-between border-b border-[#edf0f4] bg-[#f8fafc] px-4 py-2">
-                    <span className="font-mono text-[12px] font-medium text-[#334155]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0f4] bg-[#f8fafc] px-4 py-2">
+                    <span className="min-w-0 break-all sm:break-normal font-mono text-[12px] font-medium text-[#334155]">
                       {cfg.label}
                     </span>
                     <button
                       type="button"
                       onClick={() => void copy(cfg.key, cfg.code)}
-                      className="rounded border border-[#cbd5e1] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#1e293b] hover:border-[#1d4ed8] hover:text-[#1d4ed8]"
+                      className="shrink-0 rounded border border-[#cbd5e1] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#1e293b] hover:border-[#1d4ed8] hover:text-[#1d4ed8]"
                     >
                       {copiedKey === cfg.key ? "copied" : "copy"}
                     </button>
@@ -907,8 +941,8 @@ export function MCPConsole() {
       </main>
 
       {/* COLUMN 3: Docked Dark JSON-RPC Wire Transcript */}
-      <section className="flex flex-col bg-[#0f131a] text-[#d6dce6] border-t lg:border-t-0 lg:border-l border-[#202633] lg:h-screen lg:sticky lg:top-0">
-        <div className="flex items-center justify-between border-b border-[#202633] px-4 py-3">
+      <section className="flex flex-col bg-[#0f131a] text-[#d6dce6] border-t xl:border-t-0 xl:border-l border-[#202633] lg:col-start-2 xl:col-start-3 h-[440px] xl:h-screen xl:sticky xl:top-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#202633] px-4 py-3">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94a3b8]">
             JSON-RPC 2.0 Wire
           </span>
